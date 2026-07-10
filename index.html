@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Architecture of Certification · Alejandra Pastor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#0F172A; --ink2:#141d31; --panel:#161f38;
+  --cream:#FFF9F2; --dim:#9aa6bd; --faint:rgba(255,249,242,.13); --line:rgba(255,249,242,.11);
+  --cyber:#13339C; --cyberL:#5c78e8;
+  --learning:#047857; --learningL:#2cbf94;
+  --sim:#2D81C7; --simL:#63aee6;
+  --human:#463E87; --humanL:#928acf;
+  --rust:#C2410C; --rustL:#e56a34;
+  --gold:#A8650A; --goldL:#e6ab45;
+  --display:'Fraunces',Georgia,serif; --body:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--cream);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased}
+#app{display:flex;height:100vh;width:100vw}
+
+/* SIDEBAR */
+#side{flex:0 0 236px;background:linear-gradient(180deg,var(--ink2),var(--ink));border-right:1px solid var(--faint);display:flex;flex-direction:column;padding:22px 18px;z-index:20}
+.brand .bk{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--learningL)}
+.brand .bt{font-family:var(--display);font-size:20px;line-height:1.15;margin-top:8px;color:var(--cream);font-weight:600}
+.brand .bt i{color:var(--goldL);font-style:italic}
+.nav{margin-top:26px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;flex:1}
+.actlabel{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);opacity:.7;margin:16px 0 6px 8px}
+.navlink{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:9px;cursor:pointer;color:var(--dim);font-size:12.5px;transition:.2s;border-left:2px solid transparent}
+.navlink svg{width:15px;height:15px;flex:0 0 15px;color:var(--a,var(--dim))}
+.navlink:hover{background:rgba(255,249,242,.05);color:var(--cream)}
+.navlink.on{background:rgba(255,249,242,.07);color:var(--cream);border-left-color:var(--a,var(--learningL))}
+.sidefoot{font-size:10.5px;color:var(--dim);line-height:1.6;padding-top:14px;border-top:1px solid var(--faint)}
+.sidefoot b{color:var(--cream);font-weight:600}
+
+/* STAGE */
+#stage{flex:1;position:relative;overflow:hidden}
+.topbar{position:absolute;top:16px;right:20px;display:flex;gap:8px;z-index:15;align-items:center}
+.topbar .ind{font-family:var(--mono);font-size:11px;color:var(--dim);margin-right:6px}
+.topbar button{background:rgba(255,249,242,.06);border:1px solid var(--faint);color:var(--cream);font-family:var(--mono);font-size:11px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.2s}
+.topbar button:hover{background:rgba(255,249,242,.13)}
+
+.panel{position:absolute;inset:0;display:none;padding:64px 40px 40px}
+.panel.active{display:flex}
+.inner{margin:auto;width:100%;max-width:1080px}
+.center{display:flex;align-items:flex-start;justify-content:center;min-height:100%}
+.stag{display:flex;flex-direction:column;gap:26px;align-items:center;width:100%}
+.panel.active .stag>*{animation:rise .62s cubic-bezier(.2,.85,.2,1) both}
+.panel.active .stag>*:nth-child(2){animation-delay:.07s}
+.panel.active .stag>*:nth-child(3){animation-delay:.14s}
+.panel.active .stag>*:nth-child(4){animation-delay:.21s}
+.panel.active .stag>*:nth-child(5){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+.phead{text-align:left;align-self:flex-start;width:100%}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--learningL)}
+.ptitle{font-family:var(--display);font-size:clamp(26px,3.6vw,40px);font-weight:600;line-height:1.1;margin-top:10px;color:var(--cream)}
+.psub{font-size:14.5px;line-height:1.6;color:var(--dim);max-width:74ch;text-align:left;align-self:flex-start}
+.psub b{color:var(--cream);font-weight:500}
+
+.row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;width:100%}
+.card{flex:1 1 230px;min-width:220px;background:var(--panel);border:1px solid var(--faint);border-top:3px solid var(--a,var(--learning));border-radius:14px;padding:20px}
+.card .ic{width:26px;height:26px;color:var(--a,var(--learningL));margin-bottom:12px}
+.card h3{font-family:var(--display);font-size:18px;font-weight:600;color:var(--cream)}
+.card .tagline{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--a,var(--learningL));margin:5px 0 10px}
+.card p{font-size:12.8px;line-height:1.55;color:var(--dim)}
+.pill{display:inline-flex;align-items:center;gap:9px;background:rgba(255,249,242,.05);border:1px solid var(--faint);border-radius:999px;padding:9px 16px;font-size:12px;color:var(--cream);border-left:3px solid var(--a,var(--gold))}
+.pill svg{width:15px;height:15px;color:var(--a,var(--goldL))}
+
+/* DISTINCTION hover cards */
+.dcard{flex:1 1 340px;min-width:300px;max-width:440px;background:var(--panel);border:1px solid var(--faint);border-top:3px solid var(--a,var(--learning));border-radius:16px;padding:24px;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.dcard .ic{width:30px;height:30px;color:var(--a,var(--learningL));margin-bottom:12px}
+.dcard h3{font-family:var(--display);font-size:23px;font-weight:600;color:var(--cream)}
+.dcard .tagline{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--a,var(--learningL));margin:6px 0 12px}
+.dcard>p{font-size:13.5px;line-height:1.6;color:var(--dim)}
+.dcard .more{max-height:0;opacity:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.8,.2,1),opacity .45s ease,margin .5s ease}
+.dcard:hover .more,.dcard:focus-within .more,.dcard.open .more{max-height:340px;opacity:1;margin-top:16px}
+.dcard .more ul{list-style:none;display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--faint);padding-top:15px}
+.dcard .more li{position:relative;padding-left:20px;font-size:12.6px;line-height:1.5;color:var(--cream)}
+.dcard .more li::before{content:"";position:absolute;left:2px;top:7px;width:7px;height:7px;border-radius:2px;background:var(--a,var(--learningL))}
+.hovercue{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:14px;display:flex;align-items:center;gap:6px;opacity:.75}
+.dcard:hover .hovercue,.dcard.open .hovercue{opacity:0}
+
+/* STAIRS (levels) */
+.stairs{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%;align-items:flex-end}
+.step{flex:1 1 240px;min-width:220px;background:var(--panel);border:1px solid var(--faint);border-bottom:3px solid var(--a,var(--learning));border-radius:14px;padding:20px}
+.step.s1{margin-top:60px} .step.s2{margin-top:30px}
+.step h3{font-family:var(--display);font-size:19px;font-weight:600;color:var(--cream);margin-bottom:10px}
+.step .meta{font-size:12.4px;line-height:1.7;color:var(--dim)} .step .meta b{color:var(--a,var(--learningL))}
+
+/* BUILD METHOD models strip */
+.models{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%}
+.model{flex:1 1 280px;min-width:250px;background:linear-gradient(180deg,var(--panel),var(--ink2));border:1px solid var(--faint);border-left:3px solid var(--a,var(--learning));border-radius:14px;padding:18px 20px}
+.model .mh{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.model .mh h3{font-family:var(--display);font-size:18px;color:var(--cream);font-weight:600}
+.model .mh span{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--a,var(--learningL))}
+.model p{font-size:12.4px;line-height:1.55;color:var(--dim)}
+.klevels{list-style:none;display:flex;flex-direction:column;gap:7px;margin-top:11px}
+.klevels li{font-size:12px;line-height:1.45;color:var(--cream);padding-left:24px;position:relative}
+.klevels li b{color:var(--a,var(--learningL))}
+.klevels li span{position:absolute;left:0;top:0;font-family:var(--mono);font-size:11px;color:var(--a,var(--learningL))}
+
+/* PSYCHOMETRICS */
+.defbox{background:linear-gradient(180deg,rgba(4,120,87,.13),rgba(4,120,87,.03));border:1px solid rgba(44,191,148,.28);border-radius:16px;padding:22px 26px;max-width:80ch;text-align:center}
+.defbox .dk{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--learningL);margin-bottom:10px}
+.defbox p{font-family:var(--display);font-size:clamp(16px,2vw,20px);line-height:1.5;color:var(--cream);font-weight:400}
+.formula{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:15px;color:var(--cream);background:var(--ink);border:1px solid var(--faint);border-radius:9px;padding:8px 13px;margin-top:11px}
+.frac{display:inline-flex;flex-direction:column;text-align:center;font-size:12px;line-height:1.15}
+.frac .n{border-bottom:1px solid var(--dim);padding:0 4px}
+.frac .d{padding:0 4px}
+.pcard{position:relative;overflow:hidden}
+.pcard .det{max-height:0;opacity:0;overflow:hidden;transition:max-height .5s ease,opacity .4s ease,margin .45s ease;font-size:12px;line-height:1.55;color:var(--cream)}
+.pcard:hover .det,.pcard.open .det{max-height:200px;opacity:1;margin-top:11px;border-top:1px solid var(--faint);padding-top:11px}
+
+/* DEMO */
+.demolabel{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--goldL);border:1px solid rgba(230,171,69,.4);border-radius:999px;padding:4px 12px}
+.demolabel::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--goldL);box-shadow:0 0 8px var(--goldL)}
+.democtrl{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--dim)}
+.democtrl label{display:flex;align-items:center;gap:8px}
+.democtrl b{color:var(--goldL);font-family:var(--display);font-size:15px;min-width:42px;text-align:right}
+.democtrl input[type=range]{accent-color:var(--rust);width:190px;cursor:pointer}
+.repl{background:transparent;border:1px solid var(--faint);color:var(--dim);font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.2s}
+.repl:hover{color:var(--cream);border-color:var(--dim)}
+.statcard{background:var(--panel);border:1px solid var(--faint);border-left:3px solid var(--a,var(--learning));border-radius:12px;padding:12px 15px;transition:.3s}
+.statcard .sv{font-family:var(--display);font-size:27px;color:var(--cream);line-height:1}
+.statcard .sk{font-family:var(--mono);font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:7px}
+.statcard .sd{font-size:10.5px;color:var(--dim);margin-top:6px;line-height:1.45}
+#demoChart text,#sky text{font-family:var(--mono)}
+
+/* SKY */
+#p0{padding:0}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+.sky-title{position:absolute;left:52px;top:50%;transform:translateY(-50%);max-width:420px;z-index:5}
+.sky-title .eh{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--learningL)}
+.sky-title h1{font-family:var(--display);font-size:clamp(30px,4.4vw,50px);font-weight:600;line-height:1.08;margin:14px 0 16px;color:var(--cream)}
+.sky-title h1 i{color:var(--goldL);font-style:italic}
+.sky-title p{font-size:14px;line-height:1.75;color:var(--dim)}
+.sky-ctrl{position:absolute;left:52px;bottom:44px;display:flex;gap:10px;z-index:5}
+.sky-ctrl button{background:rgba(255,249,242,.06);border:1px solid var(--faint);color:var(--cream);font-family:var(--mono);font-size:11px;padding:8px 15px;border-radius:8px;cursor:pointer;transition:.2s}
+.sky-ctrl button:hover{background:rgba(255,249,242,.13)}
+.ringlabel{fill:rgba(255,249,242,.4);font-size:10px;letter-spacing:.12em}
+.corelabel{fill:var(--cream);font-size:12px;font-weight:600;letter-spacing:.08em}
+.coresub{fill:var(--goldL);font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.nodelabel{fill:var(--cream);font-size:12px;font-weight:600}
+.nodesub{fill:var(--dim);font-size:10px}
+#skycard{position:fixed;z-index:30;pointer-events:none;opacity:0;transition:opacity .2s;background:rgba(15,23,41,.96);border:1px solid var(--faint);border-radius:12px;padding:11px 14px;max-width:240px}
+#skycard .cn{font-family:var(--display);font-size:15px}
+#skycard .cd{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:5px}
+
+@media (max-width:820px){
+  #side{position:absolute;left:0;top:0;bottom:0;transform:translateX(-100%);transition:.3s}
+  #side.show{transform:none}
+  .sky-title{left:24px;right:24px;max-width:none}
+  .sky-ctrl{left:24px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <div class="bk">My Compass Journey</div>
+      <div class="bt">Architecture of <i>Certification</i></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot">Architected by<br><b>Alejandra Pastor</b></div>
+  </aside>
+
+  <main id="stage">
+    <div class="topbar">
+      <span class="ind" id="ind"></span>
+      <button id="prev">‹ Prev</button>
+      <button id="next">Next ›</button>
+      <button id="fs">Full screen</button>
+    </div>
+
+    <!-- P0 OVERTURE -->
+    <section class="panel" id="p0">
+      <svg id="sky" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="sky-title">
+        <div class="eh">A Mental Model</div>
+        <h1>A certification is a <i>living</i> thing.</h1>
+        <p>One standard sits at the center. Four rings of authority surround it. Five capabilities orbit as spokes. Decisions travel outward, evidence travels home, and the whole map turns, because iteration is the climate.</p>
+      </div>
+      <div class="sky-ctrl">
+        <button id="btnMotion">Pause the sky</button>
+        <button id="btnWave">Send a decision</button>
+      </div>
+      <div id="skycard"></div>
+    </section>
+
+    <!-- P1 DISTINCTION -->
+    <section class="panel" id="p1">
+      <div class="inner center"><div class="stag">
+        <div class="phead"><div class="eyebrow">The Distinction</div><div class="ptitle">The building code, and the blueprint</div></div>
+        <div class="psub">The Body of Knowledge governs the standard. The Learning Architecture operationalizes it. Hover either card to open what each one is.</div>
+        <div class="row">
+          <div class="dcard" tabindex="0" style="--a:var(--cyber)">
+            <svg class="ic"><use href="#i-doc"/></svg>
+            <h3>Body of Knowledge</h3><div class="tagline">The Building Code</div>
+            <p>The written framework that defines what a credential proves and how it stands up to scrutiny.</p>
+            <div class="hovercue">Hover to open ▾</div>
+            <div class="more"><ul>
+              <li>Defines what the certification guarantees and the standard it defends.</li>
+              <li>Governs scope, evidence rules, and the logic of a passing score.</li>
+              <li>Serves as the single source of truth for leadership and auditors.</li>
+              <li>Aligns to external standards such as ISO/IEC 17024.</li>
+              <li>Holds steady while the content beneath it evolves.</li>
+              <li>Answers one question: what does this credential mean.</li>
+            </ul></div>
+          </div>
+          <div class="dcard" tabindex="0" style="--a:var(--learning)">
+            <svg class="ic"><use href="#i-blueprint"/></svg>
+            <h3>Learning Architecture</h3><div class="tagline">The Blueprint</div>
+            <p>The visual and working structure that turns the standard into a path a learner can travel.</p>
+            <div class="hovercue">Hover to open ▾</div>
+            <div class="more"><ul>
+              <li>Operationalizes the standard into teachable, sequenced structure.</li>
+              <li>Maps work domains, roles, duties, and evidence by level.</li>
+              <li>Charts the route from readiness to demonstrated mastery.</li>
+              <li>Lives as the visual map and the working workbook.</li>
+              <li>Guides designers, SMEs, and stakeholders through the build.</li>
+              <li>Answers one question: how this credential is built and navigated.</li>
+            </ul></div>
+          </div>
+        </div>
+        <div class="psub">Because the Body of Knowledge governs, the two agree by design.</div>
+      </div></div>
+    </section>
+
+    <!-- P2 THREE LEVELS -->
+    <section class="panel" id="p2">
+      <div class="inner center"><div class="stag">
+        <div class="phead"><div class="eyebrow">The Capability Ladder</div><div class="ptitle">The three certification levels</div></div>
+        <div class="psub">Each level rises in cognitive demand, from running the work, to deciding it, to designing it.</div>
+        <div class="stairs">
+          <div class="step s1" style="--a:var(--sim)"><h3>Technician · L1</h3><div class="meta"><b>Role:</b> Face of the business, Tier 1.<br><b>Peak:</b> Apply.<br><b>Verbs:</b> choose, solve, prepare.</div></div>
+          <div class="step s2" style="--a:var(--learning)"><h3>Administrator · L2</h3><div class="meta"><b>Role:</b> Hinge of the ladder, certified core.<br><b>Peak:</b> Evaluate.<br><b>Verbs:</b> appraise, judge, defend.</div></div>
+          <div class="step s3" style="--a:var(--human)"><h3>Expert · L3</h3><div class="meta"><b>Role:</b> Architect of the practice.<br><b>Peak:</b> Create.<br><b>Verbs:</b> design, formulate, originate.</div></div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- P3 BUILD METHOD -->
+    <section class="panel" id="p3">
+      <div class="inner center"><div class="stag">
+        <div class="phead"><div class="eyebrow">Methodologies</div><div class="ptitle">Models I command, and when I choose them</div></div>
+        <div class="psub">A methodology fits the case. These are the models I reach for, each with what it is and when it earns the call.</div>
+        <div class="models">
+          <div class="model" style="--a:var(--sim)"><div class="mh"><h3>ADDIE</h3><span>Structured spine</span></div><p>Analyze, Design, Develop, Implement, Evaluate. The disciplined backbone that keeps every stage traceable from intake to launch. I choose it when a program needs rigor, auditability, and a stable structure.</p></div>
+          <div class="model" style="--a:var(--learning)"><div class="mh"><h3>SAM</h3><span>Agile prototyping</span></div><p>The Successive Approximation Model builds through rapid prototypes and continuous feedback across successive cycles, so the design sharpens with each pass. I choose it when speed matters and the shape emerges as we build.</p></div>
+          <div class="model" style="--a:var(--human)"><div class="mh"><h3>Kirkpatrick</h3><span>Four levels of impact</span></div>
+            <p style="margin-bottom:8px">The evaluation model that measures whether learning reached real work. I choose it to prove a program changed behavior and delivered results.</p>
+            <ul class="klevels">
+              <li><span>1</span><b>Reaction:</b> how learners respond, their engagement and sense of relevance.</li>
+              <li><span>2</span><b>Learning:</b> the knowledge, skill, and confidence gained.</li>
+              <li><span>3</span><b>Behavior:</b> how learners apply the learning in real work.</li>
+              <li><span>4</span><b>Results:</b> the business outcomes that follow.</li>
+            </ul>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <!-- P4 PSYCHOMETRICS -->
+    <section class="panel" id="p4">
+      <div class="inner center"><div class="stag">
+        <div class="phead"><div class="eyebrow">How it proves · a measurement science</div><div class="ptitle">Test the reasoning beneath the click</div></div>
+        <div class="defbox">
+          <div class="dk">What psychometrics is</div>
+          <p>Psychometrics is the science of measuring the invisible. It turns abstract capability, what a person knows and can do, into objective evidence through standardized instruments and statistical models. A well built exam becomes a measuring device, and psychometrics proves the device measures truly and fairly.</p>
+        </div>
+        <div class="row">
+          <div class="card pcard" tabindex="0" style="--a:var(--sim)"><svg class="ic"><use href="#i-gauge"/></svg><h3>Standard Setting</h3><p>The Angoff method. Eighty percent as the provisional bar, refined by SME panels into a defended cut score.</p><div class="det">Each expert judges the probability that a minimally qualified candidate answers each item. The averaged judgments set a passing score the certification can defend to an auditor.</div></div>
+          <div class="card pcard" tabindex="0" style="--a:var(--learning)"><svg class="ic"><use href="#i-check"/></svg><h3>Reliability</h3><p>Internal consistency at 0.80 or higher, proving the exam measures capability across forms.</p>
+            <div class="formula"><span>&alpha; =</span><span class="frac"><span class="n">k</span><span class="d">k &minus; 1</span></span><span>(1 &minus;</span><span class="frac"><span class="n">&Sigma;V<sub>i</sub></span><span class="d">V<sub>t</sub></span></span><span>)</span></div>
+            <div class="det">Cronbach's alpha reads the share of a score that reflects true capability against the share that reflects noise. A value at 0.80 and above signals a form that holds together. Cronbach's alpha reads scales, and KR-20 reads correct or incorrect items. The demonstration computes KR-20.</div></div>
+          <div class="card pcard" tabindex="0" style="--a:var(--human)"><svg class="ic"><use href="#i-target"/></svg><h3>Item Health</h3><p>Difficulty lands between 30 and 90 percent. Point-biserial reaches 0.20 or higher to discriminate.</p><div class="det">Difficulty confirms an item sorts the cohort. Point-biserial confirms the strong candidates answer it correctly more often, so each item earns its place on the form.</div></div>
+        </div>
+        <div class="pill" style="--a:var(--gold)"><svg><use href="#i-truth"/></svg>The standards the exam answers to: ISO/IEC 17024 for fairness and defensible scores, NIST and NICE for the vocabulary of tasks, knowledge, and skills.</div>
+      </div></div>
+    </section>
+
+    <!-- P5 DEMONSTRATION -->
+    <section class="panel" id="p5">
+      <div class="inner center"><div class="stag" style="width:100%">
+        <div class="phead"><div class="eyebrow">Proof in motion</div><div class="ptitle">One hundred learners meet the standard</div></div>
+        <div class="demolabel">Illustrative model · synthetic data</div>
+        <div class="psub">A generated cohort of one hundred, spread across novice, proficient, and expert ability. The exam carries weighted domains, the cut score sets the bar, and the reliability reads live. The method is real; the learners are generated. Move the cut score, and watch standard-setting decide who passes.</div>
+        <div id="demoWrap" style="width:100%;display:flex;gap:clamp(16px,2.6vw,34px);align-items:stretch;flex-wrap:wrap;justify-content:center">
+          <div style="flex:1 1 470px;min-width:300px;display:flex;flex-direction:column;gap:12px">
+            <svg id="demoChart" viewBox="0 0 620 340" style="width:100%;height:auto"></svg>
+            <div class="democtrl">
+              <label>Cut score <b id="cutVal">75%</b></label>
+              <input id="cutSlider" type="range" min="45" max="92" value="75"/>
+              <button id="demoRegen" class="repl">&#8635; Regenerate cohort</button>
+            </div>
+          </div>
+          <div id="demoStats" style="flex:0 0 244px;min-width:220px;display:flex;flex-direction:column;gap:12px;justify-content:center"></div>
+        </div>
+      </div></div>
+    </section>
+  </main>
+</div>
+
+<!-- ICON SPRITE -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol viewBox="0 0 24 24" id="i-doc" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 15h6M9 9h2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-blueprint" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2"/><path d="M8 10v8M8 18l8-11"/><path d="M14 5l4 2-2 4"/><rect x="4" y="15" width="16" height="5" rx="1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-truth" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l2.4 5 5.6.6-4.2 3.7 1.3 5.7L12 15.8 6.9 18l1.3-5.7L4 8.6 9.6 8z"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-target" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-gear" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-gate" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><circle cx="12" cy="15" r="1.4"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-gauge" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19a8 8 0 1116 0"/><path d="M12 19l5-6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-check" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-ladder" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 2v20M16 2v20M8 7h8M8 12h8M8 17h8"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-cycle" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 018-8 8 8 0 016 3"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 01-8 8 8 8 0 01-6-3"/><path d="M4 20v-4h4"/></symbol>
+</defs></svg>
+
+<script>
+/* ===== NAV ===== */
+const PANELS=[
+ {t:"A Living Certification",ic:"i-truth",a:"var(--goldL)",act:"I · Overture"},
+ {t:"BoK vs Learning Architecture",ic:"i-doc",a:"var(--cyberL)",act:"II · The Framework"},
+ {t:"The Three Levels",ic:"i-ladder",a:"var(--learningL)",act:"II · The Framework"},
+ {t:"Methodologies",ic:"i-gear",a:"var(--simL)",act:"III · Methodologies"},
+ {t:"Psychometrics",ic:"i-gauge",a:"var(--learningL)",act:"IV · Psychometrics"},
+ {t:"The Model, Demonstrated",ic:"i-cycle",a:"var(--goldL)",act:"V · Demonstrated"}
+];
+const panels=[...document.querySelectorAll('.panel')];
+const nav=document.getElementById('nav');
+let lastAct="";
+PANELS.forEach((p,i)=>{
+  if(p.act!==lastAct){lastAct=p.act;const h=document.createElement('div');h.className='actlabel';h.textContent=p.act;nav.appendChild(h);}
+  const a=document.createElement('div');a.className='navlink';a.style.setProperty('--a',p.a);a.dataset.i=i;
+  a.innerHTML='<svg><use href="#'+p.ic+'"/></svg><span>'+p.t+'</span>';
+  a.addEventListener('click',()=>go(i));nav.appendChild(a);
+});
+const links=[...document.querySelectorAll('.navlink')];
+const ind=document.getElementById('ind');
+let cur=-1, skyActive=false, demoInit=false;
+function go(i){
+  i=Math.max(0,Math.min(panels.length-1,i));
+  panels.forEach((p,k)=>p.classList.toggle('active',k===i));
+  links.forEach(l=>l.classList.toggle('on',+l.dataset.i===i));
+  ind.textContent=(i+1)+' / '+panels.length;
+  skyActive=(i===0);
+  if(i===5 && !demoInit){ initDemo(); demoInit=true; }
+  cur=i;
+}
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.getElementById('fs').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();else document.exitFullscreen&&document.exitFullscreen();};
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1);}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1);}});
+/* tap to expand on touch */
+document.querySelectorAll('.dcard,.pcard').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('open')));
+
+/* ===== SKY ===== */
+(function(){
+  const NS='http://www.w3.org/2000/svg', svg=document.getElementById('sky');
+  const CX=980, CY=452, R_DEFINE=74, RINGS=[150,228,306,384], R_ORBIT=384;
+  const ringNames=['Govern','Explain','Run','Deliver'];
+  const lanes=[
+    {name:'Operations',sub:'Service Desk & Ops',hue:'#5c78e8',angle:-90,desc:'Runs the business of service in one flow.'},
+    {name:'Endpoints',sub:'Devices & Networking',hue:'#63aee6',angle:-18,desc:'Monitors and automates every endpoint.'},
+    {name:'Continuity',sub:'Backup & Recovery',hue:'#2cbf94',angle:54,desc:'Preserves and restores critical data.'},
+    {name:'Security',sub:'Detect · Respond · Comply',hue:'#928acf',angle:126,desc:'Detects threats and proves compliance.'},
+    {name:'Knowledge',sub:'Documentation & Assets',hue:'#e6ab45',angle:198,desc:'Captures knowledge that transfers.'}
+  ];
+  const LEVELS=['T','A','E'];
+  function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+  const rad=a=>a*Math.PI/180, pt=(a,r)=>({x:CX+Math.cos(rad(a))*r,y:CY+Math.sin(rad(a))*r});
+  const starsG=el('g',{opacity:.55});
+  for(let i=0;i<80;i++)el('circle',{cx:Math.random()*1440,cy:Math.random()*900,r:Math.random()*1.1+.2,fill:'#FFF9F2',opacity:(Math.random()*.35+.06).toFixed(2)},starsG);
+  const world=el('g',{});
+  RINGS.forEach((r,i)=>el('circle',{cx:CX,cy:CY,r:r,fill:'none',stroke:'rgba(255,249,242,.12)','stroke-width':1,'stroke-dasharray':i===RINGS.length-1?'1 7':'none'},world));
+  el('circle',{cx:CX,cy:CY,r:R_DEFINE,fill:'none',stroke:'rgba(230,171,69,.4)','stroke-width':1.2},world);
+  const labelG=el('g',{});
+  ringNames.forEach((n,i)=>el('text',{x:CX+8,y:CY-RINGS[i]-8,class:'ringlabel'},labelG).textContent=n);
+  el('text',{x:CX,y:CY-2,class:'corelabel','text-anchor':'middle'},labelG).textContent='One Standard';
+  el('text',{x:CX,y:CY+20,class:'coresub','text-anchor':'middle'},labelG).textContent='Define';
+  const defs=el('defs',{});
+  defs.innerHTML='<radialGradient id="coreG"><stop offset="0%" stop-color="#e6ab45" stop-opacity=".9"/><stop offset="55%" stop-color="#A8650A" stop-opacity=".26"/><stop offset="100%" stop-color="#A8650A" stop-opacity="0"/></radialGradient><filter id="soft"><feGaussianBlur stdDeviation="2.2"/></filter>';
+  const core=el('circle',{cx:CX,cy:CY,r:R_DEFINE-16,fill:'url(#coreG)'},world);
+  const hover=[];
+  lanes.forEach((L)=>{
+    const g=el('g',{style:'cursor:pointer'},world), a=L.angle, p0=pt(a,R_DEFINE);
+    el('line',{x1:p0.x,y1:p0.y,x2:pt(a,R_ORBIT).x,y2:pt(a,R_ORBIT).y,stroke:L.hue,'stroke-width':1.4,opacity:.55},g);
+    LEVELS.forEach((lv,li)=>{const p=pt(a,RINGS[li]);el('circle',{cx:p.x,cy:p.y,r:4.5+li*2,fill:'#0F172A',stroke:L.hue,'stroke-width':1.6},g);el('text',{x:p.x,y:p.y+3,'text-anchor':'middle',fill:L.hue,'font-size':'8'},g).textContent=lv;});
+    const ph=pt(a,R_ORBIT);
+    el('circle',{cx:ph.x,cy:ph.y,r:15,fill:'#0F172A',stroke:L.hue,'stroke-width':2.4},g);
+    el('circle',{cx:ph.x-4,cy:ph.y,r:3.2,fill:L.hue},g);el('circle',{cx:ph.x+4,cy:ph.y,r:3.2,fill:L.hue,opacity:.55},g);
+    hover.push({g,L});
+  });
+  const nameG=el('g',{});
+  function drawNames(rot){nameG.innerHTML='';hover.forEach(({L})=>{const a=L.angle+rot,p=pt(a,R_ORBIT+34),anc=Math.cos(rad(a))>.35?'start':(Math.cos(rad(a))<-.35?'end':'middle');el('text',{x:p.x,y:p.y,class:'nodelabel','text-anchor':anc},nameG).textContent=L.name;el('text',{x:p.x,y:p.y+13,class:'nodesub','text-anchor':anc},nameG).textContent=L.sub;});}
+  const partG=el('g',{},world), particles=[];
+  function spawn(i,dir){const c=el('circle',{r:dir>0?2.2:1.8,fill:dir>0?'#e6ab45':'#2cbf94',opacity:.9,filter:'url(#soft)'},partG);particles.push({c,lane:i,dir,t:dir>0?0:1,sp:.0016+Math.random()*.0016});}
+  lanes.forEach((_,i)=>{spawn(i,1);spawn(i,-1);if(i%2)spawn(i,1);});
+  const trail=[];for(let i=0;i<14;i++)trail.push(el('circle',{r:3.4-i*.2,fill:'#FFF9F2',opacity:(0.7-i*0.05).toFixed(2)},svg));
+  const waves=[];
+  function sendWave(){waves.push({w:el('circle',{cx:CX,cy:CY,r:R_DEFINE,fill:'none',stroke:'#e56a34','stroke-width':1.8,opacity:.9},svg),r:R_DEFINE});}
+  document.getElementById('btnWave').addEventListener('click',sendWave);
+  const card=document.getElementById('skycard');
+  hover.forEach(({g,L})=>{
+    g.addEventListener('click',sendWave);
+    g.addEventListener('mousemove',e=>{card.style.opacity=1;card.style.left=(e.clientX+16)+'px';card.style.top=(e.clientY-10)+'px';card.innerHTML='<div class="cn" style="color:'+L.hue+'">'+L.name+'</div><div class="cd">'+L.desc+' Three levels rise along the spoke: T runs it, A decides it, E designs it.</div>';});
+    g.addEventListener('mouseleave',()=>card.style.opacity=0);
+  });
+  let motion=true, rot=0, t0=performance.now(), cometT=0;
+  document.getElementById('btnMotion').addEventListener('click',function(){motion=!motion;this.textContent=motion?'Pause the sky':'Set it in motion';});
+  function frame(now){
+    const dt=now-t0;t0=now;
+    if(skyActive){
+      if(motion)rot+=dt*0.0018;
+      world.setAttribute('transform','rotate('+rot+' '+CX+' '+CY+')');drawNames(rot);
+      core.setAttribute('r',(R_DEFINE-16)*(1+Math.sin(now*0.0012)*0.06));
+      particles.forEach(P=>{if(motion)P.t+=P.sp*P.dir*(dt/16);if(P.t>1)P.t=0;if(P.t<0)P.t=1;const r=R_DEFINE+(R_ORBIT-R_DEFINE)*P.t,a=lanes[P.lane].angle,p=pt(a,r);P.c.setAttribute('cx',p.x);P.c.setAttribute('cy',p.y);});
+      if(motion)cometT+=dt*0.00022;
+      trail.forEach((c,i)=>{const lag=i*0.013,la=((cometT-lag)*360)%360,lr=R_DEFINE+(R_ORBIT-R_DEFINE)*(0.5+0.5*Math.sin((cometT-lag)*2.4)),lp=pt(la+rot,lr);c.setAttribute('cx',lp.x);c.setAttribute('cy',lp.y);});
+      for(let i=waves.length-1;i>=0;i--){const W=waves[i];W.r+=dt*0.09;W.w.setAttribute('r',W.r);W.w.setAttribute('opacity',Math.max(0,.9*(1-(W.r-R_DEFINE)/(R_ORBIT-R_DEFINE+70))));if(W.r>R_ORBIT+80){W.w.remove();waves.splice(i,1);}}
+    }
+    requestAnimationFrame(frame);
+  }
+  drawNames(0);requestAnimationFrame(frame);
+})();
+
+/* ===== SYNTHETIC DEMONSTRATION ===== */
+function initDemo(){
+  const DOMAINS=[{name:'Operations',w:15},{name:'Endpoints',w:20},{name:'Continuity',w:20},{name:'Security',w:30},{name:'Knowledge',w:15}];
+  const K=40,N=100;
+  const PASS='#2cbf94', RISK='#475569', CUT='#e56a34', GOLD='#e6ab45';
+  let items=[],cohort=[],rel=0;
+  function gauss(m,s){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function buildItems(){items=[];DOMAINS.forEach((d,di)=>{const n=Math.max(2,Math.round(K*d.w/100));for(let i=0;i<n;i++)items.push({dom:di,b:gauss(0,0.95)});});}
+  function buildCohort(){cohort=[];[{m:-0.75,s:0.5,n:40},{m:0.35,s:0.5,n:40},{m:1.25,s:0.55,n:20}].forEach(T=>{for(let i=0;i<T.n;i++)cohort.push({theta:gauss(T.m,T.s)});});}
+  function scoreCohort(){
+    const ic=new Array(items.length).fill(0);
+    cohort.forEach(L=>{
+      const dS=new Array(DOMAINS.length).fill(0),dC=new Array(DOMAINS.length).fill(0);let raw=0;
+      items.forEach((it,idx)=>{const p=1/(1+Math.exp(-(L.theta-it.b)));const c=Math.random()<p?1:0;raw+=c;ic[idx]+=c;dS[it.dom]+=c;dC[it.dom]++;});
+      let ws=0,wt=0;DOMAINS.forEach((d,di)=>{if(dC[di]>0){ws+=(dS[di]/dC[di])*d.w;wt+=d.w;}});
+      L.pct=wt>0?ws/wt*100:0;L.raw=raw;
+    });
+    const tot=cohort.map(L=>L.raw),mt=tot.reduce((a,b)=>a+b,0)/N;const vt=tot.reduce((a,b)=>a+(b-mt)*(b-mt),0)/N;
+    let spq=0;ic.forEach(c=>{const p=c/N;spq+=p*(1-p);});
+    rel=vt>0?Math.max(0,Math.min(1,(K/(K-1))*(1-spq/vt))):0;
+  }
+  function binCounts(){const b=new Array(10).fill(0);cohort.forEach(L=>{let i=Math.floor(L.pct/10);if(i<0)i=0;if(i>9)i=9;b[i]++;});return b;}
+  const NS='http://www.w3.org/2000/svg';
+  function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+  function render(cut){
+    const svg=document.getElementById('demoChart');if(!svg)return;svg.innerHTML='';
+    const W=620,H=340,mL=46,mR=14,mT=18,mB=42,pw=W-mL-mR,ph=H-mT-mB;
+    const bins=binCounts(),maxc=Math.max(4,...bins);
+    const x=v=>mL+(v/100)*pw, y=c=>mT+ph-(c/maxc)*ph;
+    for(let g=0;g<=maxc;g+=Math.ceil(maxc/4)){E('line',{x1:mL,y1:y(g),x2:W-mR,y2:y(g),stroke:'rgba(255,249,242,.09)','stroke-width':1},svg);E('text',{x:mL-8,y:y(g)+3,fill:'rgba(255,249,242,.5)','font-size':10,'text-anchor':'end'},svg).textContent=g;}
+    const bw=pw/10;
+    bins.forEach((c,i)=>{const center=i*10+5,passed=center>=cut,bx=x(i*10)+3,bh=(c/maxc)*ph;E('rect',{x:bx,y:mT+ph-bh,width:bw-6,height:bh,rx:3,fill:passed?PASS:RISK,opacity:.85},svg);if(c>0)E('text',{x:bx+(bw-6)/2,y:mT+ph-bh-5,fill:'rgba(255,249,242,.7)','font-size':10,'text-anchor':'middle'},svg).textContent=c;});
+    for(let v=0;v<=100;v+=20)E('text',{x:x(v),y:H-mB+20,fill:'rgba(255,249,242,.5)','font-size':10,'text-anchor':'middle'},svg).textContent=v+'%';
+    E('line',{x1:mL,y1:mT+ph,x2:W-mR,y2:mT+ph,stroke:'rgba(255,249,242,.2)','stroke-width':1},svg);
+    const cx=x(cut);
+    E('line',{x1:cx,y1:mT-4,x2:cx,y2:mT+ph,stroke:CUT,'stroke-width':2,'stroke-dasharray':'5 4'},svg);
+    E('text',{x:cx,y:mT-8,fill:CUT,'font-size':11,'font-weight':700,'text-anchor':'middle'},svg).textContent='cut '+cut+'%';
+    const passRate=Math.round(cohort.filter(L=>L.pct>=cut).length/N*100);
+    const mean=Math.round(cohort.reduce((a,L)=>a+L.pct,0)/N);
+    const relOk=rel>=0.80;
+    document.getElementById('demoStats').innerHTML=
+      '<div class="statcard" style="--a:'+PASS+'"><div class="sv">'+passRate+'%</div><div class="sk">Cohort pass rate</div><div class="sd">Learners at or above the defended cut score.</div></div>'+
+      '<div class="statcard" style="--a:var(--sim)"><div class="sv">'+mean+'%</div><div class="sk">Mean weighted score</div><div class="sd">Domains weighted: Security 30, Endpoints 20, Continuity 20, Operations 15, Knowledge 15.</div></div>'+
+      '<div class="statcard" style="--a:'+(relOk?PASS:GOLD)+'"><div class="sv">'+rel.toFixed(2)+'</div><div class="sk">Reliability · KR-20</div><div class="sd">'+(relOk?'Internal consistency holds at 0.80 and above.':'Below the 0.80 target; the form would be strengthened.')+'</div></div>';
+  }
+  buildItems();buildCohort();scoreCohort();
+  const slider=document.getElementById('cutSlider'),cv=document.getElementById('cutVal'),regen=document.getElementById('demoRegen');
+  function draw(){cv.textContent=slider.value+'%';render(+slider.value);}
+  slider.addEventListener('input',draw);
+  regen.addEventListener('click',()=>{buildItems();buildCohort();scoreCohort();draw();});
+  draw();
+}
+
+go(0);
+</script>
+</body>
+</html>
